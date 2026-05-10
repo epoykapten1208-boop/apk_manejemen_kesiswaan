@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - Kesiswaan PPLG</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+    }
+    .header { text-align: center; margin-bottom: 32px; }
+    .header h1 { color: #f8fafc; font-size: 24px; font-weight: 700; }
+    .header p { color: #94a3b8; font-size: 14px; margin-top: 6px; }
+    .badge {
+      display: inline-block;
+      background: #3b82f6;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    .tabs {
+      display: flex;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+    .tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab.active { background: #3b82f6; color: #fff; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; color: #94a3b8; font-size: 13px; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    input:focus { border-color: #3b82f6; }
+    .hint { color: #64748b; font-size: 12px; margin-top: 4px; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #2563eb; }
+    .btn:disabled { background: #475569; cursor: not-allowed; }
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .alert.error { background: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+    .alert.info { background: #0c1a33; color: #93c5fd; border: 1px solid #1d4ed8; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <span class="badge">PPLG · XI</span>
+    <h1>Sistem Kesiswaan</h1>
+    <p>Login untuk mengakses sistem</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setRole('admin')">Admin</button>
+    <button class="tab" onclick="setRole('siswa')">Siswa</button>
+  </div>
+
+  <div id="alert" class="alert"></div>
+
+  <div class="form-group">
+    <label id="usernameLabel">Username</label>
+    <input type="text" id="username" placeholder="Masukkan username" autocomplete="off" />
+  </div>
+  <div class="form-group">
+    <label id="passwordLabel">Password</label>
+    <input type="password" id="password" placeholder="Masukkan password" />
+    <div class="hint" id="hint">Password default siswa: NISN</div>
+  </div>
+
+  <button class="btn" id="btnLogin" onclick="login()">Masuk</button>
+</div>
+
+<script>
+  let currentRole = 'admin';
+
+  // Cek jika sudah login
+  fetch('/api/auth/me').then(r => r.json()).then(d => {
+    if (d.success) {
+      location.href = d.user.role === 'admin' ? '/index.html' : '/profile.html';
+    }
+  });
+
+  function setRole(role) {
+    currentRole = role;
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && role === 'admin') || (i === 1 && role === 'siswa'));
+    });
+    if (role === 'siswa') {
+      document.getElementById('usernameLabel').textContent = 'NISN';
+      document.getElementById('passwordLabel').textContent = 'Password';
+      document.getElementById('username').placeholder = 'Masukkan NISN';
+      document.getElementById('hint').style.display = 'block';
+    } else {
+      document.getElementById('usernameLabel').textContent = 'Username';
+      document.getElementById('passwordLabel').textContent = 'Password';
+      document.getElementById('username').placeholder = 'Masukkan username';
+      document.getElementById('hint').style.display = 'none';
+    }
+    clearAlert();
+  }
+
+  function showAlert(msg, type = 'error') {
+    const el = document.getElementById('alert');
+    el.textContent = msg;
+    el.className = 'alert ' + type;
+    el.style.display = 'block';
+  }
+  function clearAlert() {
+    document.getElementById('alert').style.display = 'none';
+  }
+
+  async function login() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('btnLogin');
+
+    if (!username || !password) return showAlert('Username dan password wajib diisi');
+
+    btn.disabled = true;
+    btn.textContent = 'Memproses...';
+    clearAlert();
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        showAlert('Login berhasil! Mengalihkan...', 'info');
+        setTimeout(() => location.href = data.redirect, 800);
+      } else {
+        showAlert(data.message || 'Login gagal');
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    } catch (e) {
+      showAlert('Koneksi error, coba lagi');
+      btn.disabled = false;
+      btn.textContent = 'Masuk';
+    }
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+</script>
+</body>
+</html>

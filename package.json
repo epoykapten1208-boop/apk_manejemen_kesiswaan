@@ -1,0 +1,24 @@
+{
+  "name": "kesiswaan-pplg",
+  "version": "1.0.0",
+  "description": "Aplikasi Manajemen Kesiswaan - Tugas Akhir XI PPLG",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.22.1",
+    "express-session": "^1.19.0",
+    "path": "^0.12.7",
+    "pg": "^8.20.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

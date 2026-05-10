@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Admin - Kesiswaan PPLG</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+
+    /* NAVBAR */
+    nav {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    nav .brand { font-weight: 700; font-size: 18px; color: #f8fafc; }
+    nav .brand span { color: #3b82f6; }
+    nav .user-info { display: flex; align-items: center; gap: 12px; }
+    nav .user-info span { color: #94a3b8; font-size: 14px; }
+    .btn-logout {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #94a3b8;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .btn-logout:hover { border-color: #ef4444; color: #ef4444; }
+
+    /* MAIN */
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+    /* STATS */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .stat-card .label { color: #64748b; font-size: 13px; margin-bottom: 8px; }
+    .stat-card .value { color: #f8fafc; font-size: 28px; font-weight: 700; }
+    .stat-card .value.blue { color: #3b82f6; }
+    .stat-card .value.green { color: #22c55e; }
+
+    /* TOOLBAR */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .toolbar input, .toolbar select {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    .toolbar input:focus, .toolbar select:focus { border-color: #3b82f6; }
+    .toolbar input { flex: 1; min-width: 200px; }
+    .btn-primary {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: #2563eb; }
+
+    /* TABLE */
+    .table-wrapper {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #0f172a; }
+    thead th { padding: 12px 16px; text-align: left; color: #64748b; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    tbody tr { border-top: 1px solid #1e293b; transition: background 0.15s; }
+    tbody tr:hover { background: #243044; }
+    tbody td { padding: 12px 16px; font-size: 14px; color: #cbd5e1; }
+    .badge-status {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-status.aktif { background: #14532d; color: #4ade80; }
+    .badge-status.nonaktif { background: #450a0a; color: #f87171; }
+    .badge-status.lulus { background: #1e3a5f; color: #60a5fa; }
+    .action-btns { display: flex; gap: 6px; }
+    .btn-edit, .btn-del {
+      border: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-edit { background: #1d4ed8; color: #fff; }
+    .btn-del { background: #7f1d1d; color: #fca5a5; }
+    .btn-edit:hover, .btn-del:hover { opacity: 0.8; }
+    .empty-state { text-align: center; padding: 40px; color: #475569; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 28px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h2 { color: #f8fafc; font-size: 18px; margin-bottom: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; color: #94a3b8; font-size: 13px; margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #3b82f6; }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+    .btn-cancel {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #94a3b8;
+      padding: 9px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-save {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-save:hover { background: #2563eb; }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 999;
+      display: none;
+      max-width: 320px;
+    }
+    #toast.show { display: block; }
+    #toast.success { border-color: #22c55e; color: #4ade80; }
+    #toast.error { border-color: #ef4444; color: #f87171; }
+
+    @media (max-width: 640px) {
+      .form-row { grid-template-columns: 1fr; }
+      table thead { display: none; }
+      tbody tr { display: block; padding: 10px 0; }
+      tbody td { display: block; padding: 4px 16px; }
+      tbody td::before { content: attr(data-label) ': '; color: #64748b; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">Kesiswaan <span>PPLG</span></div>
+  <div class="user-info">
+    <span id="namaAdmin">Admin</span>
+    <button class="btn-logout" onclick="logout()">Keluar</button>
+  </div>
+</nav>
+
+<div class="container">
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="label">Total Siswa</div>
+      <div class="value blue" id="statTotal">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Siswa Aktif</div>
+      <div class="value green" id="statAktif">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Jumlah Kelas</div>
+      <div class="value" id="statKelas">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Jumlah Jurusan</div>
+      <div class="value" id="statJurusan">-</div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Cari nama atau NISN..." oninput="loadSiswa()" />
+    <select id="filterKelas" onchange="loadSiswa()">
+      <option value="">Semua Kelas</option>
+      <option>X</option><option>XI</option><option>XII</option>
+    </select>
+    <select id="filterStatus" onchange="loadSiswa()">
+      <option value="">Semua Status</option>
+      <option value="aktif">Aktif</option>
+      <option value="nonaktif">Nonaktif</option>
+      <option value="lulus">Lulus</option>
+    </select>
+    <button class="btn-primary" onclick="openModal()">+ Tambah Siswa</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>NISN</th>
+          <th>Nama</th>
+          <th>Kelas</th>
+          <th>Jurusan</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tableSiswa">
+        <tr><td colspan="7" class="empty-state">Memuat data...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL FORM -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">Tambah Siswa</h2>
+    <input type="hidden" id="siswaId"/>
+    <div class="form-row">
+      <div class="form-group">
+        <label>NISN *</label>
+        <input type="text" id="fNisn" placeholder="10 digit NISN"/>
+      </div>
+      <div class="form-group">
+        <label>Nama Lengkap *</label>
+        <input type="text" id="fNama" placeholder="Nama siswa"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Kelas</label>
+        <select id="fKelas">
+          <option value="">Pilih Kelas</option>
+          <option>X</option><option>XI</option><option>XII</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Jurusan</label>
+        <select id="fJurusan">
+          <option value="">Pilih Jurusan</option>
+          <option>PPLG</option>
+          <option>TKJ</option>
+          <option>RPL</option>
+          <option>MM</option>
+          <option>AK</option>
+          <option>PM</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Jenis Kelamin</label>
+        <select id="fJK">
+          <option value="">Pilih</option>
+          <option value="L">Laki-laki</option>
+          <option value="P">Perempuan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="fStatus">
+          <option value="aktif">Aktif</option>
+          <option value="nonaktif">Nonaktif</option>
+          <option value="lulus">Lulus</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Tempat Lahir</label>
+        <input type="text" id="fTempatLahir" placeholder="Kota lahir"/>
+      </div>
+      <div class="form-group">
+        <label>Tanggal Lahir</label>
+        <input type="date" id="fTglLahir"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Alamat</label>
+      <textarea id="fAlamat" rows="2" placeholder="Alamat lengkap"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>No. Telepon</label>
+        <input type="text" id="fTelp" placeholder="08xx"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="fEmail" placeholder="email@example.com"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nama Orang Tua</label>
+        <input type="text" id="fOrtu" placeholder="Nama ayah/ibu"/>
+      </div>
+      <div class="form-group" id="passwordField">
+        <label>Password Akun</label>
+        <input type="text" id="fPassword" placeholder="Kosongkan = pakai NISN"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-save" onclick="saveSiswa()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  let editMode = false;
+
+  // Guard: cek login
+  fetch('/api/auth/me').then(r => r.json()).then(d => {
+    if (!d.success || d.user.role !== 'admin') return location.href = '/auth.html';
+    document.getElementById('namaAdmin').textContent = d.user.username;
+  });
+
+  function toast(msg, type = 'success') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'show ' + type;
+    setTimeout(() => el.className = '', 3000);
+  }
+
+  async function loadStats() {
+    const res = await fetch('/api/dashboard/stats');
+    const d = await res.json();
+    if (!d.success) return;
+    document.getElementById('statTotal').textContent = d.data.total;
+    document.getElementById('statAktif').textContent = d.data.aktif;
+    document.getElementById('statKelas').textContent = d.data.per_kelas.length;
+    document.getElementById('statJurusan').textContent = d.data.per_jurusan.length;
+  }
+
+  async function loadSiswa() {
+    const search = document.getElementById('search').value;
+    const kelas = document.getElementById('filterKelas').value;
+    const status = document.getElementById('filterStatus').value;
+    const params = new URLSearchParams({ search, kelas, status });
+    const res = await fetch('/api/siswa?' + params);
+    const d = await res.json();
+    const tbody = document.getElementById('tableSiswa');
+
+    if (!d.success || d.data.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Tidak ada data siswa</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = d.data.map((s, i) => `
+      <tr>
+        <td data-label="No">${i + 1}</td>
+        <td data-label="NISN">${s.nisn}</td>
+        <td data-label="Nama"><strong>${s.nama}</strong></td>
+        <td data-label="Kelas">${s.kelas || '-'}</td>
+        <td data-label="Jurusan">${s.jurusan || '-'}</td>
+        <td data-label="Status"><span class="badge-status ${s.status}">${s.status}</span></td>
+        <td data-label="Aksi">
+          <div class="action-btns">
+            <button class="btn-edit" onclick="editSiswa(${s.id})">Edit</button>
+            <button class="btn-del" onclick="hapusSiswa(${s.id}, '${s.nama}')">Hapus</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function openModal(mode = 'add') {
+    editMode = mode === 'edit';
+    document.getElementById('modalTitle').textContent = editMode ? 'Edit Data Siswa' : 'Tambah Siswa';
+    document.getElementById('passwordField').style.display = editMode ? 'none' : '';
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    resetForm();
+  }
+
+  function resetForm() {
+    ['fNisn','fNama','fTempatLahir','fTglLahir','fAlamat','fTelp','fEmail','fOrtu','fPassword','siswaId'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    ['fKelas','fJurusan','fJK','fStatus'].forEach(id => {
+      document.getElementById(id).selectedIndex = 0;
+    });
+    document.getElementById('fStatus').value = 'aktif';
+  }
+
+  async function editSiswa(id) {
+    const res = await fetch('/api/siswa/' + id);
+    const d = await res.json();
+    if (!d.success) return toast('Gagal memuat data', 'error');
+    const s = d.data;
+    document.getElementById('siswaId').value = s.id;
+    document.getElementById('fNisn').value = s.nisn;
+    document.getElementById('fNama').value = s.nama;
+    document.getElementById('fKelas').value = s.kelas || '';
+    document.getElementById('fJurusan').value = s.jurusan || '';
+    document.getElementById('fJK').value = s.jenis_kelamin || '';
+    document.getElementById('fStatus').value = s.status || 'aktif';
+    document.getElementById('fTempatLahir').value = s.tempat_lahir || '';
+    document.getElementById('fTglLahir').value = s.tanggal_lahir ? s.tanggal_lahir.substring(0,10) : '';
+    document.getElementById('fAlamat').value = s.alamat || '';
+    document.getElementById('fTelp').value = s.no_telp || '';
+    document.getElementById('fEmail').value = s.email || '';
+    document.getElementById('fOrtu').value = s.nama_ortu || '';
+    openModal('edit');
+  }
+
+  async function saveSiswa() {
+    const id = document.getElementById('siswaId').value;
+    const body = {
+      nisn: document.getElementById('fNisn').value.trim(),
+      nama: document.getElementById('fNama').value.trim(),
+      kelas: document.getElementById('fKelas').value,
+      jurusan: document.getElementById('fJurusan').value,
+      jenis_kelamin: document.getElementById('fJK').value,
+      status: document.getElementById('fStatus').value,
+      tempat_lahir: document.getElementById('fTempatLahir').value,
+      tanggal_lahir: document.getElementById('fTglLahir').value || null,
+      alamat: document.getElementById('fAlamat').value,
+      no_telp: document.getElementById('fTelp').value,
+      email: document.getElementById('fEmail').value,
+      nama_ortu: document.getElementById('fOrtu').value,
+      password: document.getElementById('fPassword').value,
+    };
+
+    if (!body.nisn || !body.nama) return toast('NISN dan Nama wajib diisi', 'error');
+
+    const url = editMode ? `/api/siswa/${id}` : '/api/siswa';
+    const method = editMode ? 'PUT' : 'POST';
+
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const d = await res.json();
+
+    if (d.success) {
+      toast(d.message);
+      closeModal();
+      loadSiswa();
+      loadStats();
+    } else {
+      toast(d.message, 'error');
+    }
+  }
+
+  async function hapusSiswa(id, nama) {
+    if (!confirm(`Hapus siswa "${nama}"? Akun login siswa juga akan dihapus.`)) return;
+    const res = await fetch('/api/siswa/' + id, { method: 'DELETE' });
+    const d = await res.json();
+    if (d.success) {
+      toast('Siswa berhasil dihapus');
+      loadSiswa();
+      loadStats();
+    } else {
+      toast(d.message, 'error');
+    }
+  }
+
+  async function logout() {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    location.href = '/auth.html';
+  }
+
+  // Klik luar modal untuk tutup
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // Init
+  loadStats();
+  loadSiswa();
+</script>
+</body>
+</html>
