@@ -1,7 +1,7 @@
 {
-  "name": "kesiswaan-pplg",
+  "name": "kesiswaan-xi-pplg",
   "version": "1.0.0",
-  "description": "Aplikasi Manajemen Kesiswaan - Tugas Akhir XI PPLG",
+  "description": "Aplikasi Manajemen Kesiswaan - Tugas Akhir XI PPLG 2026",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
@@ -9,16 +9,13 @@
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
-    "express": "^4.22.1",
-    "express-session": "^1.19.0",
-    "path": "^0.12.7",
-    "pg": "^8.20.0"
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "pg": "^8.11.3"
   },
   "devDependencies": {
-    "nodemon": "^3.0.1"
+    "nodemon": "^3.0.2"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs"
+  "author": "XI PPLG 2026",
+  "license": "ISC"
 }
